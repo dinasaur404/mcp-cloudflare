@@ -7,13 +7,17 @@ export class CI extends WorkflowEntrypoint {
 		const { checkout } = event.payload;
 
 		const installStart = Date.now();
-		const install = await step.runner("install", {
-			command: "cd repo && npm install --no-audit --no-fund",
-			inputs: [checkout],
-			outputs: { modules: "repo/node_modules" },
-			instanceSize: "standard-2",
-			cache: "auto",
-		});
+		const install = await step.runner(
+			"install",
+			{ retries: { limit: 0, delay: "1 second" } },
+			{
+				command: "cd repo && npm install --no-audit --no-fund --ignore-scripts",
+				inputs: [checkout],
+				outputs: { modules: "repo/node_modules" },
+				instanceSize: "standard-2",
+				cache: "auto",
+			},
+		);
 		const installMs = Date.now() - installStart;
 
 		const runStep = async (name: string, command: string) => {
